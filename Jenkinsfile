@@ -21,7 +21,7 @@ pipeline {
 
         stage('Test') {
             steps {
-                sh 'mvn -B test'
+                sh 'mvn -B verify'
             }
             post {
                 always {
@@ -33,7 +33,11 @@ pipeline {
         stage('Deliver') {
             steps {
                 sh 'mvn -B package -DskipTests'
-                archiveArtifacts artifacts: 'target/*.jar', fingerprint: true
+                sh '''
+                    JAR_FILE=$(ls target/*.jar | grep -v "original-" | head -n 1)
+                    java -cp "$JAR_FILE" edu.usbi.Main | tee resultados-6a.txt
+                '''
+                archiveArtifacts artifacts: 'target/*.jar, resultados-6a.txt, target/site/jacoco/**', fingerprint: true
             }
         }
     }
